@@ -5,6 +5,13 @@ behaviour change or new command gets a line here so people who already have a co
 
 Versions match `.claude-plugin/plugin.json`.
 
+## 2.2.30
+
+### UI testing
+
+- Three checks in `uitest/checks`: `province-lookup-filters.js` (a form script builds lookup views from the customer's province: the province condition is present when a province exists, the province-null branch keeps the legacy rows, no condition is added when there is no province, and the user lookup is not narrowed), `script-version.js` (which build of a web resource the client is actually served, so a stale cache is not mistaken for a broken script), `frame-probe.js` (the UCI frame tree: which frames expose `Xrm.Page` and which form functions).
+- [UI-TESTING.md](docs/UI-TESTING.md): choosing the form frame - UCI keeps several hidden frames that expose `Xrm.Page`; pick the frame by capability, not by index.
+
 ## 2.2.29
 
 ### Documentation

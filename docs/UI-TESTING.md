@@ -120,3 +120,15 @@ Three modules ship with the plugin:
    that is perfectly correct.
 6. **Seed the data you assert on.** A check that expects unread rows fails after a previous run marked
    them all read. Create rows with `d365.ps1 create` immediately before the run.
+## Choosing the form frame
+
+UCI keeps several hidden frames alive, and more than one of them exposes `Xrm.Page` - usually the
+preloaded forms of other records. Picking `window.frames[0]` (or the first frame that has
+`Xrm.Page`) can therefore read a *different* record's form and report "the script function is not
+defined" while the deployed script is perfectly fine.
+
+Pick the frame by capability: walk the tree, keep every frame where `Xrm.Page.data` exists, and
+choose the one that both exposes the form function you are testing and reports the entity you opened
+(`checks/frame-probe.js` prints exactly that table). When the frame that owns `Xrm.Page` is not
+the frame that renders the controls, assert on the client API (the view a control would execute)
+rather than on DOM selectors.
