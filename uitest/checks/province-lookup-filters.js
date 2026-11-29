@@ -96,20 +96,25 @@ async function run({ page, shot }) {
     add('both fetches build without throwing', !built.error, built.error || 'ok');
 
     if (!built.error && built.hasProvince && built.noProvince) {
-        add('province condition present when the customer has a province',
-            built.hasProvince.indexOf("attribute='op_province'") > -1
-                && built.hasProvince.indexOf(province) > -1,
-            'province guid inside the fetch: ' + (built.hasProvince.indexOf(province) > -1));
-        add('legacy rows kept (province OR province-null)',
-            built.hasProvince.indexOf("operator='null'") > -1,
-            'the null branch is what keeps the old path working');
-        add('no province condition when no province is resolved',
-            built.noProvince.indexOf("attribute='op_province'") === -1,
-            'old behaviour preserved for orders without a province');
+        const orOpens = "<filter type='or'><condition attribute='op_province' operator='eq' value='{" + province + "}' /><filter type='and'>";
+        add('province branch is tried first and ignores the product provider',
+            built.hasProvince.indexOf(orOpens) > -1,
+            'the OR opens with the province alone; only the nested AND adds the provider');
+        add('legacy branch kept: no province AND matching provider',
+            built.hasProvince.indexOf("operator='null'") > -1
+                && built.hasProvince.indexOf("op_productprovider") > -1,
+            'rows without a province are still offered when no province row exists');
+        add('without a province the filter is legacy-only (no OR)',
+            built.noProvince.indexOf("operator='null'") > -1
+                && built.noProvince.indexOf("op_productprovider") > -1
+                && built.noProvince.indexOf("type='or'") === -1,
+            'provider + province-null, exactly what PickUser does when province is null');
         if (built.ownership) {
-            add('ownership-row view keeps both paths too',
-                built.ownership.indexOf("operator='null'") > -1 && built.ownership.indexOf(province) > -1,
-                'owner filter has province OR null');
+            add('the ownership-row view follows the same two paths',
+                built.ownership.indexOf("operator='null'") > -1
+                    && built.ownership.indexOf(province) > -1
+                    && built.ownership.indexOf(orOpens) > -1,
+                'owner filter opens with the province, keeps the legacy AND');
         }
         add('the supply-chain user lookup is not filtered by this script',
             !new RegExp('op_distributeruser[^"]*addCustomView').test(built.noProvince + built.hasProvince),

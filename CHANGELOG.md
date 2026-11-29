@@ -5,6 +5,12 @@ behaviour change or new command gets a line here so people who already have a co
 
 Versions match `.claude-plugin/plugin.json`.
 
+## 2.2.31
+
+### UI testing
+
+- `checks/province-lookup-filters.js` now asserts the real selection order instead of a flat AND: the province branch is tried first and carries **no** product provider (a province row with another provider still assigns), the legacy branch is `province is null AND provider`, and with no province the view is legacy-only.
+
 ## 2.2.30
 
 ### UI testing
