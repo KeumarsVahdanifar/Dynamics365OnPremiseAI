@@ -5,6 +5,12 @@ behaviour change or new command gets a line here so people who already have a co
 
 Versions match `.claude-plugin/plugin.json`.
 
+## 2.2.32
+
+### UI testing
+
+- `checks/control-state.js`: asserts the client state of form controls (lock | unlock | required | optional | hidden | visible) from env-supplied names, which is how a form script that quietly enables or requires a field gets caught.
+
 ## 2.2.31
 
 ### UI testing
