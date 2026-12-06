@@ -589,7 +589,10 @@ if ($Command -notin @('init','login','logout','help','')) {
 if (-not (Test-Path $credFile)) { throw "No cached credential. Run:  d365.ps1 login" }
 $cred = Import-Clixml -Path $credFile
 
-# ---- load bundled assemblies (LoadFrom avoids Add-Type's eager type resolution) ----
+# ---- load bundled assemblies (byte-loads avoid Add-Type's eager type resolution) ----
+# Load(bytes), not LoadFrom: on this machine any install path containing a space (e.g. "orchid
+# codes") is mapped to the Internet zone, and .NET Framework refuses LoadFrom from there with
+# NotSupportedException 0x80131515 (loadFromRemoteSources). Byte loading carries no zone evidence.
 $lib = Join-Path $PSScriptRoot 'lib'
 if (-not (Test-Path $lib)) { throw "Missing .\lib folder next to d365.ps1 (bundled CRM DLLs)." }
 $map = @{}
@@ -602,12 +605,12 @@ $script:resolving = New-Object 'System.Collections.Generic.HashSet[string]'
   if ($la) { return $la }
   if ($script:resolving.Contains($n)) { return $null }
   [void]$script:resolving.Add($n)
-  try { if ($map.ContainsKey($n)) { return [System.Reflection.Assembly]::LoadFrom($map[$n]) } return $null }
+  try { if ($map.ContainsKey($n)) { return [System.Reflection.Assembly]::Load([IO.File]::ReadAllBytes($map[$n])) } return $null }
   finally { [void]$script:resolving.Remove($n) }
 })
-[void][System.Reflection.Assembly]::LoadFrom($map['Microsoft.Xrm.Sdk'])
-[void][System.Reflection.Assembly]::LoadFrom($map['Microsoft.Crm.Sdk.Proxy'])
-[void][System.Reflection.Assembly]::LoadFrom($map['Microsoft.Xrm.Tooling.Connector'])
+[void][System.Reflection.Assembly]::Load([IO.File]::ReadAllBytes($map['Microsoft.Xrm.Sdk']))
+[void][System.Reflection.Assembly]::Load([IO.File]::ReadAllBytes($map['Microsoft.Crm.Sdk.Proxy']))
+[void][System.Reflection.Assembly]::Load([IO.File]::ReadAllBytes($map['Microsoft.Xrm.Tooling.Connector']))
 
 # ---- connect (IFD / ADFS) ----
 $u = $cred.UserName; $dom = ''; $un = $u

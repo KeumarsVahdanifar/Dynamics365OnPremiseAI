@@ -5,6 +5,12 @@ behaviour change or new command gets a line here so people who already have a co
 
 Versions match `.claude-plugin/plugin.json`.
 
+## 2.2.33
+
+### Fixes
+
+- The bundled SDK assemblies are loaded with `Assembly.Load([IO.File]::ReadAllBytes(...))` instead of `LoadFrom`: on this machine a path containing a space (`...\orchid codes\...`) is mapped to the Internet zone, and .NET Framework refuses `LoadFrom` from there with `NotSupportedException 0x80131515` (`loadFromRemoteSources`). Byte loading carries no zone evidence, so no admin-level `powershell.exe.config` change is needed.
+
 ## 2.2.32
 
 ### UI testing
